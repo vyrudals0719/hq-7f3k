@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>조직학 태깅 연습: 소화기·내분비</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1d2330;--mute:#5d6676;--line:#d6dae2;--ac:#8c2457;--ok:#1c7148;--no:#b3331f}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+h1{font-size:17px;margin:0 auto 0 0}
+button,select{font:inherit;min-height:42px;padding:6px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid #d58bb0}
+.tab[aria-pressed=true],.main{background:var(--ac);border-color:var(--ac);color:#fff}
+main{max-width:1180px;margin:0 auto;padding:16px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.bar span{color:var(--mute);margin-left:auto}
+.view{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+.fig{position:relative;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;justify-content:center}
+.pic{position:relative;line-height:0}.pic img{display:block;max-width:100%;width:auto;height:min(76vh,760px);object-fit:contain}
+.pic svg{position:absolute;inset:0;width:100%;height:100%}
+.side h2{font-size:19px;margin:0 0 10px}.ans{font-size:21px;font-weight:700;margin:0 0 6px}
+.meta{color:var(--mute);margin:0 0 10px}.tip{border-top:1px solid var(--line);padding-top:10px;margin:10px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.row button{flex:1 1 130px}
+.ok{background:var(--ok);border-color:var(--ok);color:#fff}.no{background:var(--no);border-color:var(--no);color:#fff}
+ol{padding:0;margin:0;list-style:none}ol button{width:100%;text-align:left;margin-bottom:6px}
+footer{max-width:1180px;margin:0 auto;padding:4px 16px 24px;color:var(--mute);font-size:13px}
+.prog{display:flex;gap:10px;align-items:center;margin-bottom:12px;color:var(--mute);font-size:14px}.prog progress{flex:1;height:10px;accent-color:var(--ac)}
+dialog{border:1px solid var(--line);border-radius:10px;max-width:460px;width:92vw;padding:18px;color:var(--ink)}dialog::backdrop{background:#0006}dialog h2{font-size:18px;margin:0 0 6px}dialog p{margin:6px 0}
+#parts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-bottom:12px}#parts button{font-weight:700;font-size:17px;padding:8px 6px;line-height:1.35}#parts small{display:block;font-weight:400;font-size:13px;opacity:.85}#parts [aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff}
+#first{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:24px;max-width:560px;margin:40px auto}#first h2{margin:0 0 8px;font-size:20px}
+@media(max-width:820px){.view{grid-template-columns:1fr}.pic img{height:auto;width:100%}main{padding:10px}}
+</style></head><body>
+<header><h1>조직학 태깅 연습</h1>
+<button class="tab" id="tq">태깅 문제</button><button class="tab" id="tb">슬라이드별 보기</button><button id="mn">진도 관리</button></header>
+<main><div id="first" hidden><h2>자료 파일을 열어 주세요</h2><p>받은 자료 파일(.json)을 고르면 이 브라우저에 저장됩니다. 다음부터는 바로 열려요.</p><div class="row"><button class="main" id="op1">자료 파일 열기</button></div><p class="meta" id="msg"></p></div>
+<div id="app" hidden><div id="parts" role="group" aria-label="파트"></div>
+<div class="bar"><select id="cat" aria-label="범위"></select><select id="flt" aria-label="문제 종류"></select><button id="sh">다시 섞기</button><span id="pos"></span></div>
+<div class="prog"><progress id="pg"></progress><span id="pt"></span></div>
+<div class="view"><div class="fig"><div class="pic"><img id="im" alt="조직 슬라이드"><svg id="sv"></svg></div></div><div class="side" id="sd" aria-live="polite"></div></div></div></main>
+<dialog id="dl"><h2>진도 관리</h2><p>진도는 이 기기의 이 브라우저에만 자동 저장됩니다. 다른 기기로 옮기려면 파일로 저장한 뒤 그 기기에서 불러오세요.</p>
+<div class="row"><button id="ex">진도 파일 저장</button><button id="ip">진도 불러오기</button></div><div class="row"><button id="op2">자료 파일 추가</button><button id="rs">진도 초기화</button></div><p class="meta" id="dm" role="status"></p><div class="row"><button class="main" id="cl">닫기</button></div></dialog>
+<input type="file" id="fp" accept=".json" multiple hidden><input type="file" id="fi" accept=".json" hidden>
+<footer>사진 출처: e-Histology (대한해부학회, 범문에듀케이션), 조직학 실습 강의록. 개인 학습용.<br>단축키: 스페이스 = 정답 보기, 1 = 맞음, 2 = 틀림, ← → = 이동</footer>
+<script>
+const EMB=[];
+const $=i=>document.getElementById(i),KP='histo-progress-v2',KS='histo-session-v2',ALL='전체';
+const rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},wt=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+// 진도: {문제id: [푼 횟수, 맞은 횟수, 마지막 결과(1/0), 시각]}
+let P=rd(KP,null);if(!P){P={};rd('histo-wrong-v1',[]).forEach(i=>P[i]=[1,0,0,Date.now()]);wt(KP,P)}
+let src=ALL,D=[],Q=[],mode='q',list=[],p=0,open=false,lab=false,seen=new Set(),good=0,done=0;
+const FL=['전체 문제','안 푼 문제','틀린 문제'],esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const inP=d=>src==ALL||d.k==src,inS=d=>inP(d)&&($('cat').value=='전체 범위'||d.c==$('cat').value);
+const opt=(e,a,v)=>{e.innerHTML=a.map(x=>`<option>${esc(x)}</option>`).join('');if(a.includes(v))e.value=v};
+function start(slides){D=slides;Q=[];D.forEach(d=>{d.p.forEach((x,k)=>Q.push({d,k,id:d.i+'-'+k}));if(d.o)Q.push({d,k:-1,id:d.i+'-o'})});
+ $('first').hidden=true;$('app').hidden=false;const s=rd(KS,{}),ks=parts();src=ks.includes(s.src)?s.src:ks[0];mode=s.mode=='b'?'b':'q';restore()}
+const parts=()=>{const k=[...new Set(D.map(d=>d.k))];return k.length>1?[...k,ALL]:k};
+// 풀던 위치는 파트와 보기 방식마다 따로 기억
+function restore(){const x=(rd(KS,{}).at||{})[src+'|'+mode]||{},m=Q.filter(q=>inP(q.d));opt($('cat'),['전체 범위',...new Set(D.filter(inP).map(d=>d.c))],x.cat);opt($('flt'),FL,x.flt);
+ const by=new Map(m.map(q=>[q.id,q])),l=(x.ids||[]).map(i=>by.get(i));
+ if(mode=='q'&&l.length&&l.every(Boolean)&&x.p<l.length&&x.n==m.length){list=l;p=x.p;good=x.good;done=x.done;reset()}else{build();if(mode=='b'&&x.p<list.length){p=x.p;reset()}}}
+function keep(){const s=rd(KS,{});s.src=src;s.mode=mode;s.at=s.at||{};s.at[src+'|'+mode]={cat:$('cat').value,flt:$('flt').value,p,good,done,n:Q.filter(q=>inP(q.d)).length,ids:mode=='q'?list.map(x=>x.id):0};wt(KS,s)}
+function build(){p=good=done=0;const f=$('flt').value;
+ list=mode=='b'?D.filter(inS):shuf(Q.filter(q=>inS(q.d)&&(f==FL[0]||(f==FL[1]?!P[q.id]:P[q.id]&&!P[q.id][2]))));reset()}
+function reset(){open=lab=false;seen=new Set();keep();draw()}
+const arrow=(a,n)=>{const[x,y,,tx,ty]=a,dx=x-tx,dy=y-ty,l=Math.hypot(dx,dy),u=dx/l,v=dy/l,bx=x-u*19,by=y-v*19,h=`M${x} ${y}L${bx-v*10} ${by+u*10}L${bx+v*10} ${by-u*10}Z`;
+ return `<g stroke-linejoin="round"><path d="M${tx} ${ty}L${bx} ${by}" stroke="#000" stroke-width="10"/><path d="${h}" stroke="#000" stroke-width="5"/><path d="M${tx} ${ty}L${bx} ${by}" stroke="#ffe14d" stroke-width="5.5"/><path d="${h}" fill="#ffe14d"/>`+(n?`<circle cx="${tx}" cy="${ty}" r="13" fill="#ffe14d" stroke="#000" stroke-width="2"/><text x="${tx}" y="${ty+5.5}" text-anchor="middle" font-size="16" font-weight="700" font-family="sans-serif">${n}</text>`:'')+'</g>'};
+function btn(t,c,f){const b=document.createElement('button');b.textContent=t;b.className=c;b.onclick=f;return b}
+function stat(){const q=Q.filter(x=>inS(x.d)),t=q.filter(x=>P[x.id]),r=t.filter(x=>P[x.id][2]).length;$('pg').max=q.length||1;$('pg').value=t.length;$('pt').textContent=`진도 ${t.length}/${q.length} · 맞음 ${r} · 틀림 ${t.length-r}`}
+function tabs(){const b=$('parts');b.innerHTML='';b.hidden=parts().length<2;parts().forEach(k=>{const q=Q.filter(x=>k==ALL||x.d.k==k),e=btn(k,'',()=>{src=k;restore()});e.setAttribute('aria-pressed',k==src);const m=document.createElement('small');m.textContent=`${q.filter(x=>P[x.id]).length}/${q.length}문제`;e.append(m);b.append(e)})}
+function draw(){stat();tabs();$('tq').setAttribute('aria-pressed',mode=='q');$('tb').setAttribute('aria-pressed',mode=='b');$('flt').hidden=$('sh').hidden=mode=='b';
+ const s=$('sd');s.innerHTML='';document.querySelector('.fig').hidden=p>=list.length;
+ if(p>=list.length){$('pos').textContent='';s.innerHTML=`<h2>${list.length?'한 바퀴 끝':'여기에 해당하는 문제가 없어요'}</h2>`+(list.length?`<p>${done}문제 중 ${good}개 맞음</p>`:'');const r=document.createElement('div');r.className='row';
+  if(list.length)r.append(btn('다시 풀기','main',build));const f=$('flt').value;if(f!=FL[2])r.append(btn('틀린 문제만','',()=>{$('flt').value=FL[2];build()}));if(f!=FL[0])r.append(btn('전체 문제','',()=>{$('flt').value=FL[0];build()}));s.append(r);return}
+ const it=list[p],d=mode=='q'?it.d:it;$('pos').textContent=`${p+1} / ${list.length}`+(mode=='q'&&done?` · 이번에 ${good}/${done}`:'');
+ $('im').src=lab?d.b:d.a;$('sv').setAttribute('viewBox',`0 0 ${d.w} ${d.h}`);
+ $('sv').innerHTML=lab?'':mode=='q'?(it.k>=0?arrow(d.p[it.k]):''):d.p.map((a,i)=>arrow(a,i+1)).join('');
+ const add=h=>{const e=document.createElement('div');e.innerHTML=h;s.append(e)},info=`<p class="meta">${esc([d.k=='강의록'?'':d.k,d.s,d.g].filter(Boolean).join(' · '))}${d.u?'<br>강의록에 라벨이 없는 사진이라 화살표와 답은 따로 붙였습니다.':''}</p><p class="tip">${esc(d.t)}</p>`,nav=document.createElement('div');nav.className='row';
+ const lb=d.b?[btn(lab?'라벨 끄기':'원본 라벨 보기','',()=>{lab=!lab;draw()})]:[];
+ if(mode=='q'){add(`<h2>${it.k>=0?'노란 화살표가 가리키는 구조는?':'이 조직은 무엇일까요?'}</h2>`);
+  if(!open){nav.append(btn('정답 보기','main',()=>{open=true;draw()}));s.append(nav)}
+  else{add(`<p class="ans">${esc(it.k>=0?d.p[it.k][2]:d.m)}</p>`+(it.k>=0?`<p>슬라이드: ${esc(d.m)}</p>`:'')+info);nav.append(btn('맞음','ok',()=>grade(1)),btn('틀림','no',()=>grade(0)),...lb);s.append(nav)}
+ }else{add(`<h2>슬라이드 ${p+1}</h2>`);const o=document.createElement('ol');[['조직',d.m],...d.p.map((a,i)=>[i+1,a[2]])].forEach(([n,t],i)=>{const l=document.createElement('li');l.append(btn(`${n}. ${seen.has(i)?t:'눌러서 확인'}`,'',()=>{seen.has(i)?seen.delete(i):seen.add(i);draw()}));o.append(l)});s.append(o);
+  const all=seen.size==d.p.length+1;if(all)add(info);nav.append(btn(all?'모두 가리기':'모두 보기','',()=>{seen=all?new Set():new Set([...Array(d.p.length+1).keys()]);draw()}),...lb);const n2=document.createElement('div');n2.className='row';n2.append(btn('이전','',()=>go(-1)),btn('다음','main',()=>go(1)));s.append(nav,n2)}}
+function grade(g){const id=list[p].id;P=rd(KP,P);const o=P[id]||[0,0];P[id]=[o[0]+1,o[1]+g,g,Date.now()];if(!wt(KP,P))alert('이 브라우저에서는 진도를 저장할 수 없어요. 시크릿 모드인지 확인해 주세요.');done++;good+=g;p++;reset()}
+function go(k){const m=mode=='b'?list.length-1:list.length;p=Math.max(0,Math.min(m,p+k));reset()}
+$('tq').onclick=()=>{mode='q';restore()};$('tb').onclick=()=>{mode='b';restore()};$('cat').onchange=$('flt').onchange=$('sh').onclick=build;
+addEventListener('keydown',e=>{if($('app').hidden||$('dl').open||e.target.tagName=='SELECT')return;if(e.key=='ArrowRight')go(1);else if(e.key=='ArrowLeft')go(-1);else if(mode=='q'&&p<list.length){if(e.key==' '){e.preventDefault();if(!open){open=true;draw()}}else if(open&&e.key=='1')grade(1);else if(open&&e.key=='2')grade(0)}});
+// 진도 파일
+$('mn').onclick=()=>{$('dm').textContent='';$('dl').showModal()};$('cl').onclick=()=>$('dl').close();
+$('ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({type:'histo-progress',progress:P})],{type:'application/json'}));a.download='조직학_진도.json';a.click();$('dm').textContent='진도 파일을 저장했습니다.'};
+$('ip').onclick=()=>$('fi').click();
+$('fi').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(j.type!='histo-progress')throw 0;let n=0;for(const k in j.progress){const v=j.progress[k];if(Array.isArray(v)&&v.length==4&&(!P[k]||v[3]>P[k][3])){P[k]=v;n++}}wt(KP,P);$('dm').textContent=`${n}문제의 진도를 불러왔습니다.`;if(D.length)draw()}catch(x){$('dm').textContent='진도 파일이 아닙니다.'}e.target.value=''};
+$('rs').onclick=()=>{if(confirm('이 기기의 진도를 모두 지울까요? 되돌릴 수 없습니다.')){P={};wt(KP,P);$('dm').textContent='진도를 초기화했습니다.';if(D.length)build()}};
+// 자료 파일: 브라우저(IndexedDB)에 저장
+const db=()=>new Promise((a,b)=>{const r=indexedDB.open('histo-packs',1);r.onupgradeneeded=()=>r.result.createObjectStore('p',{keyPath:'id'});r.onsuccess=()=>a(r.result);r.onerror=()=>b(r.error)});
+const tx=async(m,f)=>{const d=await db();return new Promise((a,b)=>{const t=d.transaction('p',m),r=f(t.objectStore('p'));t.oncomplete=()=>a(r.result);t.onerror=t.onabort=()=>b(t.error)})};
+const good2=j=>j&&j.type=='histo-pack'&&j.id&&Array.isArray(j.slides);
+const join=ps=>ps.sort((a,b)=>a.id<b.id?1:-1).flatMap(x=>x.slides);
+$('op1').onclick=$('op2').onclick=()=>$('fp').click();
+$('fp').onchange=async e=>{const say=t=>{$('msg').textContent=$('dm').textContent=t};let n=0;
+ for(const f of e.target.files){let j;try{j=JSON.parse(await f.text())}catch(x){}if(!good2(j)){say(`${f.name}: 이 앱의 자료 파일이 아닙니다.`);continue}try{await tx('readwrite',s=>s.put(j));n++}catch(x){say('브라우저에 저장하지 못했어요. 저장 공간이나 시크릿 모드를 확인해 주세요.')}}
+ e.target.value='';if(n){say(`자료 ${n}개를 저장했습니다.`);await load()}};
+async function load(){if(EMB.length)return start(EMB);const m=new Map();try{(await tx('readonly',s=>s.getAll())).forEach(x=>m.set(x.id,x))}catch(e){}
+ if(location.protocol.startsWith('http'))await Promise.all(['lecture','ehistology'].map(async i=>{try{const r=await fetch(`data/${i}.json`);if(r.ok){const j=await r.json();if(good2(j))m.set(j.id,j)}}catch(e){}}));
+ if(m.size)start(join([...m.values()]));else $('first').hidden=false}
+if(EMB.length)$('op2').hidden=true;load();
+</script></body></html>
